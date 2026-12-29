@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanKickz - Shoe Store & Admin</title>
+  <meta name="description" content="Best sneaker and shoe store. Order directly on WhatsApp.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f0f13; color: #ffffff; padding-bottom: 50px; }
+
+    /* Header */
+    header {
+      background: #16161d;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2a2a35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo { font-size: 20px; font-weight: 800; }
+    .logo span { color: #ff5722; }
+    .admin-toggle-btn {
+      background: #252532;
+      color: #fff;
+      border: 1px solid #3c3c4f;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 20px 18px;
+      background: linear-gradient(135deg, #1e1e2a 0%, #2d1812 100%);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 22px; margin-bottom: 6px; }
+    .hero p { font-size: 13px; color: #b5b5c3; }
+
+    /* Categories */
+    .categories { display: flex; gap: 8px; padding: 0 16px 14px; overflow-x: auto; }
+    .cat-btn {
+      background: #1c1c24; color: #d1d1dc; border: 1px solid #2f2f3d;
+      padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: #ff5722; color: #fff; border-color: #ff5722; }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      padding: 0 16px;
+    }
+    .card {
+      background: #181820; border: 1px solid #262632; border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 140px; object-fit: cover; background: #22222c; }
+    .card-body { padding: 10px; display: flex; flex-direction: column; flex-grow: 1; }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .card-price { font-size: 16px; font-weight: 800; color: #ff7043; margin-bottom: 8px; }
+    .sizes { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+    .size-btn {
+      background: #252532; color: #fff; border: 1px solid #353545;
+      width: 26px; height: 26px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .size-btn.selected { background: #fff; color: #000; font-weight: 700; }
+    .wa-btn {
+      margin-top: auto; background: #25D366; color: #0b2414; border: none;
+      padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%;
+    }
+
+    /* Admin Modal & Panel */
+    .hidden { display: none !important; }
+    #adminPanel { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .box {
+      background: #181820; border: 1px solid #2a2a38; border-radius: 14px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .box h2 { font-size: 17px; margin-bottom: 12px; color: #ff7043; }
+    .input-group { margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 12px; color: #a0a0b2; margin-bottom: 4px; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #323244;
+      background: #0f0f13; color: #fff; font-size: 14px;
+    }
+    .btn-primary {
+      background: #ff5722; color: #fff; border: none; padding: 11px; width: 100%;
+      border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-secondary {
+      background: #252532; color: #fff; border: 1px solid #3c3c4f; padding: 8px 12px;
+      border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .admin-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; font-size: 12px; color: #b5b5c3;
+    }
+    .status-note {
+      background: #231915; border: 1px solid #593226; color: #ffb59b;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 14px; line-height: 1.45;
+    }
+    .admin-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px; background: #101016; border-radius: 8px; margin-bottom: 8px;
+      border: 1px solid #252532;
+    }
+    .admin-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .admin-item img { width: 45px; height: 45px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+    .del-btn {
+      background: #e53935; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .empty-msg { text-align: center; color: #9a9ab0; font-size: 13px; padding: 20px 10px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Urban<span>Kickz</span></div>
+    <button class="admin-toggle-btn" id="modeBtn">Admin Login</button>
+  </header>
+
+  <!-- CUSTOMER STORE VIEW -->
+  <div id="storeView">
+    <div class="hero">
+      <h1>Naya Stock Aa Gaya Hai!</h1>
+      <p>Shoe aur size chunein, seedha WhatsApp par order karein.</p>
+    </div>
+
+    <div class="categories">
+      <button class="cat-btn active" data-cat="All">All</button>
+      <button class="cat-btn" data-cat="Sneakers">Sneakers</button>
+      <button class="cat-btn" data-cat="Sports">Sports</button>
+      <button class="cat-btn" data-cat="Formal">Formal</button>
+    </div>
+
+    <div class="grid" id="shoeGrid"></div>
+  </div>
+
+  <!-- ADMIN PANEL VIEW -->
+  <div id="adminPanel" class="hidden">
+    <div id="modeNotice" class="status-note hidden"></div>
+
+    <div class="box">
+      <div class="admin-bar">
+        <span id="adminUserText">Admin Signed In</span>
+        <button class="btn-secondary hidden" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Delivery Charge Setting</h2>
+      <div class="input-group">
+        <label for="deliveryInput">Delivery Charge (₹) — Free delivery ke liye 0 dalein</label>
+        <input type="number" id="deliveryInput" min="0" placeholder="Jaise: 50 ya 0">
+      </div>
+      <button class="btn-primary" id="saveDeliveryBtn">Save</button>
+    </div>
+
+    <div class="box">
+      <h2>WhatsApp Number Setting</h2>
+      <div class="input-group">
+        <label for="whatsappInput">WhatsApp Number (91 ke saath)</label>
+        <input type="tel" id="whatsappInput" placeholder="Jaise: 919876543210">
+      </div>
+      <button class="btn-primary" id="saveWhatsappBtn">Save</button>
+    </div>
+
+    <div class="box">
+      <h2>+ Naya Joota Add Karein</h2>
+      <div class="input-group">
+        <label for="pName">Joota ka Naam</label>
+        <input type="text" id="pName" placeholder="Jaise: Nike Air Jordan">
+      </div>
+      <div class="input-group">
+        <label for="pPrice">Keemat (₹)</label>
+        <input type="number" id="pPrice" min="1" placeholder="Jaise: 1499">
+      </div>
+      <div class="input-group">
+        <label for="pCat">Category</label>
+        <select id="pCat">
+          <option value="Sneakers">Sneakers</option>
+          <option value="Sports">Sports</option>
+          <option value="Formal">Formal</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="pImg">Photo URL (Link)</label>
+        <input type="text" id="pImg" placeholder="https://...">
+      </div>
+      <button class="btn-primary" id="addProductBtn">Store Me Add Karein</button>
+    </div>
+
+    <div class="box">
+      <h2>Maujooda Stock (Delete / Manage)</h2>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      orderBy,
+      query,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN (Firebase Console -> Project Settings -> Web App)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2LLenXc524tc_6wDAf9mKVeDyojwnw_4",
+      authDomain: "nexus-82d63.firebaseapp.com",
+      projectId: "nexus-82d63",
+      storageBucket: "nexus-82d63.firebasestorage.app",
+      messagingSenderId: "733466389340",
+      appId: "1:733466389340:web:c7d854146e206dac552f99"
+    };
+
+    // Admin Gmail address (same email firestore.rules mein bhi hai)
+    const ADMIN_EMAIL = "k2237115@gmail.com";
+
+    // Default fallback values (pehle load ke liye)
+    const DEFAULT_WHATSAPP = "919876543210";
+    const DELIVERY_KEY = "urbanKickzDeliveryCharge";
+    const WHATSAPP_KEY = "urbanKickzWhatsappNumber";
+    const SHOES_KEY = "urbanKickzShoes";
+
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">' +
+      '<rect width="320" height="200" fill="#22222c"/>' +
+      '<text x="160" y="106" text-anchor="middle" fill="#a0a0b2" font-family="sans-serif" font-size="16">Shoe Image</text>' +
+      '</svg>'
+    );
+
+    const defaultShoes = [
+      { id: "1", name: "Air Street Pro", category: "Sneakers", price: 1499, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80" },
+      { id: "2", name: "Runner X-Max", category: "Sports", price: 1299, img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500&q=80" },
+      { id: "3", name: "Classic White Low", category: "Sneakers", price: 1199, img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500&q=80" },
+      { id: "4", name: "Oxford Black", category: "Formal", price: 1899, img: "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=500&q=80" }
+    ];
+
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith("YOUR_") &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.startsWith("YOUR_")
+    );
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+
+    let shoes = safeReadJson(SHOES_KEY, defaultShoes);
+    let deliveryCharge = parseInt(localStorage.getItem(DELIVERY_KEY), 10);
+    if (isNaN(deliveryCharge) || deliveryCharge < 0) deliveryCharge = 0;
+    let whatsappNumber = localStorage.getItem(WHATSAPP_KEY) || DEFAULT_WHATSAPP;
+
+    let activeCategory = "All";
+    let selectedSizes = {};
+    let isAdminOpen = false;
+
+    // Helpers
+    function safeReadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function isSafeUrl(url) {
+      return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+    }
+
+    function cleanPhone(raw) {
+      const cleaned = String(raw || "").replace(/\D/g, "");
+      if (cleaned.length < 10 || cleaned.length > 15) return "";
+      return cleaned.length === 10 ? "91" + cleaned : cleaned;
+    }
+
+    function isAuthorizedAdmin(user) {
+      if (!user) return false;
+      if (!ADMIN_EMAIL || ADMIN_EMAIL.startsWith("YOUR_")) return true;
+      return user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    }
+
+    function syncAdminInputs() {
+      document.getElementById("deliveryInput").value = deliveryCharge;
+      document.getElementById("whatsappInput").value = whatsappNumber;
+    }
+
+    function setAdminNotice(text) {
+      const el = document.getElementById("modeNotice");
+      if (!text) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+    }
+
+    // Init Firebase when config is filled in
+    if (isFirebaseConfigured) {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      // Live real-time sync for Store Settings (Delivery Charge + WhatsApp Number)
+      onSnapshot(
+        doc(db, "settings", "store"),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (typeof data.deliveryCharge === "number" && data.deliveryCharge >= 0) {
+              deliveryCharge = data.deliveryCharge;
+              localStorage.setItem(DELIVERY_KEY, String(deliveryCharge));
+            }
+            if (typeof data.whatsappNumber === "string" && data.whatsappNumber.length >= 10) {
+              whatsappNumber = data.whatsappNumber;
+              localStorage.setItem(WHATSAPP_KEY, whatsappNumber);
+            }
+            if (isAdminOpen) syncAdminInputs();
+          }
+        },
+        (err) => {
+          console.error("Firestore settings read error:", err);
+        }
+      );
+
+      // Live real-time sync for Shoes Catalog
+      const shoesQuery = query(collection(db, "shoes"), orderBy("createdAt", "desc"));
+      onSnapshot(
+        shoesQuery,
+        (snapshot) => {
+          shoes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          localStorage.setItem(SHOES_KEY, JSON.stringify(shoes));
+          renderShoes(activeCategory);
+          if (isAdminOpen) renderAdminList();
+        },
+        (err) => {
+          console.error("Firestore shoes read error:", err);
+        }
+      );
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        const userText = document.getElementById("adminUserText");
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (user) {
+          userText.textContent = `Signed in: ${user.email}`;
+          logoutBtn.classList.remove("hidden");
+        } else {
+          userText.textContent = "Admin not signed in";
+          logoutBtn.classList.add("hidden");
+          if (isAdminOpen) {
+            isAdminOpen = false;
+            document.getElementById("adminPanel").classList.add("hidden");
+            document.getElementById("storeView").classList.remove("hidden");
+            document.getElementById("modeBtn").textContent = "Admin Login";
+          }
+        }
+      });
+    } else {
+      document.getElementById("adminUserText").textContent = "Demo Mode (Local Browser Only)";
+      setAdminNotice(
+        "Firebase config abhi add nahi hua hai — abhi localStorage Demo Mode chal raha hai. " +
+        "Live database ke liye index.html me apna firebaseConfig aur ADMIN_EMAIL paste karein, " +
+        "aur firestore.rules Firebase Console me publish karein."
+      );
+    }
+
+    // Storefront Rendering
+    function renderShoes(category = activeCategory) {
+      activeCategory = category;
+      const grid = document.getElementById("shoeGrid");
+      const filtered = category === "All" ? shoes : shoes.filter(s => s.category === category);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1;">Abhi is category me koi shoe nahi hai.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(shoe => {
+        const sid = String(shoe.id);
+        if (!selectedSizes[sid]) selectedSizes[sid] = 8;
+        const imgSrc = isSafeUrl(shoe.img) ? shoe.img : FALLBACK_IMG;
+        const sizesHtml = [6, 7, 8, 9, 10].map(size => `
+          <button class="size-btn ${selectedSizes[sid] === size ? "selected" : ""}"
+                  data-action="select-size" data-id="${escapeHtml(sid)}" data-size="${size}">${size}</button>
+        `).join("");
+
+        return `
+          <div class="card">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(shoe.name)}" data-fallback="1">
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(shoe.name)}</div>
+              <div class="card-price">₹${Number(shoe.price) || 0}</div>
+              <div class="sizes">${sizesHtml}</div>
+              <button class="wa-btn" data-action="order-wa" data-id="${escapeHtml(sid)}">
+                Order on WhatsApp
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      bindImgFallbacks(grid);
+    }
+
+    function bindImgFallbacks(root) {
+      root.querySelectorAll("img[data-fallback]").forEach(img => {
+        img.addEventListener("error", () => {
+          if (img.src !== FALLBACK_IMG) img.src = FALLBACK_IMG;
+        }, { once: true });
+      });
+    }
+
+    function orderWhatsApp(id) {
+      const shoe = shoes.find(s => String(s.id) === String(id));
+      if (!shoe) return;
+
+      const size = selectedSizes[String(shoe.id)] || 8;
+      const shoePrice = Number(shoe.price) || 0;
+      const delivery = Number(deliveryCharge) || 0;
+      const totalBill = shoePrice + delivery;
+      const deliveryText = delivery === 0 ? "Free (₹0)" : `₹${delivery}`;
+
+      const msg =
+        `Namaste! Mujhe ye shoe order karna hai:\n` +
+        `*Shoe:* ${shoe.name}\n` +
+        `*Size:* UK ${size}\n` +
+        `*Shoe Price:* ₹${shoePrice}\n` +
+        `*Delivery Charge:* ${deliveryText}\n` +
+        `*Total Bill:* ₹${totalBill}\n` +
+        `Kya ye stock me available hai?`;
+
+      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    // Admin Rendering
+    function renderAdminList() {
+      const list = document.getElementById("adminList");
+      if (shoes.length === 0) {
+        list.innerHTML = `<div class="empty-msg">Abhi koi stock added nahi hai.</div>`;
+        return;
+      }
+
+      list.innerHTML = shoes.map(s => {
+        const imgSrc = isSafeUrl(s.img) ? s.img : FALLBACK_IMG;
+        return `
+          <div class="admin-item">
+            <div class="admin-item-info">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(s.name)}" data-fallback="1">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(s.name)}</div>
+                <div style="font-size:12px; color:#ff7043;">₹${Number(s.price) || 0} • ${escapeHtml(s.category)}</div>
+              </div>
+            </div>
+            <button class="del-btn" data-action="delete-shoe" data-id="${escapeHtml(String(s.id))}">Delete</button>
+          </div>
+        `;
+      }).join("");
+
+      bindImgFallbacks(list);
+    }
+
+    // Actions (Firebase or localStorage fallback in Demo Mode)
+    async function saveDeliveryCharge() {
+      const raw = document.getElementById("deliveryInput").value.trim();
+      const val = raw === "" ? 0 : parseInt(raw, 10);
+
+      if (isNaN(val) || val < 0) {
+        alert("Valid delivery charge dalein (0 ya usse zyada)!");
+        return;
+      }
+
+      if (isFirebaseConfigured) {
+        try {
+          await setDoc(doc(db, "settings", "store"), {
+            deliveryCharge: val,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.error("Save deliveryCharge error:", err);
+          alert("Save nahi hua! Check karein ki aap sahi Admin email se logged in hain aur firestore.rules deployed hain.");
+          return;
+        }
+      }
+
+      deliveryCharge = val;
+      localStorage.setItem(DELIVERY_KEY, String(deliveryCharge));
+      document.getElementById("deliveryInput").value = deliveryCharge;
+      alert(deliveryCharge === 0 ? "Free delivery (₹0) save ho gaya!" : `Delivery Charge ₹${deliveryCharge} save ho gaya!`);
+    }
+
+    async function saveWhatsappNumber() {
+      const raw = document.getElementById("whatsappInput").value.trim();
+      const cleaned = cleanPhone(raw);
+
+      if (!cleaned) {
+        alert("Valid WhatsApp number dalein (91 ke saath, jaise: 919876543210)!");
+        return;
+      }
+
+      if (isFirebaseConfigured) {
+        try {
+          await setDoc(doc(db, "settings", "store"), {
+            whatsappNumber: cleaned,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          console.error("Save whatsappNumber error:", err);
+          alert("Save nahi hua! Check karein ki aap sahi Admin email se logged in hain aur firestore.rules deployed hain.");
+          return;
+        }
+      }
+
+      whatsappNumber = cleaned;
+      localStorage.setItem(WHATSAPP_KEY, whatsappNumber);
+      document.getElementById("whatsappInput").value = whatsappNumber;
+      alert(`WhatsApp Number ${whatsappNumber} save ho gaya!`);
+    }
+
+    async function addProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const price = parseInt(document.getElementById("pPrice").value, 10);
+      const category = document.getElementById("pCat").value;
+      const imgInput = document.getElementById("pImg").value.trim();
+      const img = isSafeUrl(imgInput) ? imgInput : "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80";
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Naam aur valid keemat zaroor dalein!");
+        return;
+      }
+
+      if (isFirebaseConfigured) {
+        try {
+          await addDoc(collection(db, "shoes"), {
+            name,
+            category,
+            price,
+            img,
+            createdAt: serverTimestamp()
+          });
+        } catch (err) {
+          console.error("Add shoe error:", err);
+          alert("Shoe add nahi hua! Check karein ki aap Admin email se logged in hain aur firestore.rules deployed hain.");
+          return;
+        }
+      } else {
+        const newShoe = { id: String(Date.now()), name, category, price, img };
+        shoes.unshift(newShoe);
+        localStorage.setItem(SHOES_KEY, JSON.stringify(shoes));
+        renderAdminList();
+      }
+
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pImg").value = "";
+      alert("Naya joota add ho gaya!");
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Kya aap is joota ko delete karna chahte hain?")) return;
+
+      if (isFirebaseConfigured) {
+        try {
+          await deleteDoc(doc(db, "shoes", String(id)));
+        } catch (err) {
+          console.error("Delete shoe error:", err);
+          alert("Delete nahi hua! Admin login aur firestore.rules check karein.");
+          return;
+        }
+      } else {
+        shoes = shoes.filter(s => String(s.id) !== String(id));
+        localStorage.setItem(SHOES_KEY, JSON.stringify(shoes));
+        renderAdminList();
+      }
+    }
+
+    async function toggleAdmin() {
+      const storeView = document.getElementById("storeView");
+      const adminPanel = document.getElementById("adminPanel");
+      const modeBtn = document.getElementById("modeBtn");
+
+      if (isAdminOpen) {
+        isAdminOpen = false;
+        adminPanel.classList.add("hidden");
+        storeView.classList.remove("hidden");
+        modeBtn.textContent = "Admin Login";
+        renderShoes(activeCategory);
+        return;
+      }
+
+      if (isFirebaseConfigured) {
+        try {
+          if (!currentUser) {
+            const provider = new GoogleAuthProvider();
+            const res = await signInWithPopup(auth, provider);
+            currentUser = res.user;
+          }
+          if (!isAuthorizedAdmin(currentUser)) {
+            alert(`Access denied! Sirf ${ADMIN_EMAIL} admin login kar sakta hai.`);
+            await signOut(auth);
+            return;
+          }
+        } catch (err) {
+          console.error("Admin sign-in error:", err);
+          alert("Google Sign-In cancel hua ya fail hua. Firebase Console me Google Auth enable karein.");
+          return;
+        }
+      }
+
+      isAdminOpen = true;
+      storeView.classList.add("hidden");
+      adminPanel.classList.remove("hidden");
+      modeBtn.textContent = "← Back to Store";
+      syncAdminInputs();
+      renderAdminList();
+    }
+
+    // Event Bindings
+    document.getElementById("modeBtn").addEventListener("click", toggleAdmin);
+    document.getElementById("saveDeliveryBtn").addEventListener("click", saveDeliveryCharge);
+    document.getElementById("saveWhatsappBtn").addEventListener("click", saveWhatsappNumber);
+    document.getElementById("addProductBtn").addEventListener("click", addProduct);
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (auth) await signOut(auth);
+    });
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderShoes(btn.dataset.cat);
+      });
+    });
+
+    document.getElementById("shoeGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      if (btn.dataset.action === "select-size") {
+        selectedSizes[btn.dataset.id] = Number(btn.dataset.size);
+        renderShoes(activeCategory);
+      } else if (btn.dataset.action === "order-wa") {
+        orderWhatsApp(btn.dataset.id);
+      }
+    });
+
+    document.getElementById("adminList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action='delete-shoe']");
+      if (!btn) return;
+      deleteProduct(btn.dataset.id);
+    });
+
+    // Initial Render
+    renderShoes("All");
+  </script>
+</body>
+</html>
